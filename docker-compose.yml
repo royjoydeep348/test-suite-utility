@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  api-test-suite:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: api-test-suite:latest
+    container_name: api-test-suite
+    ports:
+      - "7860:7860"
+    environment:
+      - GRADIO_SERVER_NAME=0.0.0.0
+      - GRADIO_SERVER_PORT=7860
+      - PYTHONUNBUFFERED=1
+      # Optional: Set these if you want to configure default API settings
+      # - DEFAULT_API_URL=http://eaapi.somee.com
+      # - DEFAULT_USERNAME=joydeep
+      # - DEFAULT_PASSWORD=123456
+    volumes:
+      # Mount volumes for persistent data
+      - ./reports:/app/reports
+      - ./generated_tests:/app/generated_tests
+      - ./postman_collections:/app/postman_collections
+    restart: unless-stopped
+    networks:
+      - api-test-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7860/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+networks:
+  api-test-network:
+    driver: bridge
+
+volumes:
+  reports:
+  generated_tests:
+  postman_collections:

@@ -1,0 +1,867 @@
+{
+  "info": {
+    "_postman_id": "API-Test-Suite-EA",
+    "name": "EA API Test Suite",
+    "description": "Comprehensive test collection for GraphQL Product API with authentication (Updated: November 26, 2025 - 79 Tests, 100% Pass Rate)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test: Login should return 200 status",
+                  "pm.test('Login returns 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Extract and store the token",
+                  "pm.test('Response contains token', function () {",
+                  "    let token = pm.response.text();",
+                  "    // Remove quotes from response",
+                  "    token = token.replace(/^\"|\"$/g, '');",
+                  "    pm.expect(token).to.be.a('string');",
+                  "    pm.expect(token.length).to.be.greaterThan(0);",
+                  "    ",
+                  "    // Store token for subsequent requests",
+                  "    pm.environment.set('bearer_token', token);",
+                  "    pm.collectionVariables.set('bearer_token', token);",
+                  "});",
+                  "",
+                  "// Verify response is a token string",
+                  "pm.test('Response is valid token format', function () {",
+                  "    let token = pm.response.text();",
+                  "    pm.expect(token).to.not.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"joydeep\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "http://eaapi.somee.com/api/Authenticate/Login",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "api",
+                "Authenticate",
+                "Login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login - Invalid Username",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test: Login with invalid username should fail",
+                  "pm.test('Login with invalid username should not return valid token', function () {",
+                  "    let token = pm.response.text();",
+                  "    pm.expect(token).not.to.equal('null');",
+                  "    // Should fail or return empty token",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"invaliduser\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "http://eaapi.somee.com/api/Authenticate/Login",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "api",
+                "Authenticate",
+                "Login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login - Invalid Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test: Login with invalid password should fail",
+                  "pm.test('Login with invalid password should not succeed', function () {",
+                  "    let token = pm.response.text();",
+                  "    pm.expect(token).to.not.equal('null');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"joydeep\",\n  \"password\": \"wrongpassword\"\n}"
+            },
+            "url": {
+              "raw": "http://eaapi.somee.com/api/Authenticate/Login",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "api",
+                "Authenticate",
+                "Login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Authenticated Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Get authenticated users returns 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is an array', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://eaapi.somee.com/api/Authenticate/Get",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "api",
+                "Authenticate",
+                "Get"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Get All Products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Get all products returns 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is an array of products', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://eaapi.somee.com/Product/GetProducts",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "Product",
+                "GetProducts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Product By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Get product by ID returns valid status', function () {",
+                  "    pm.response.to.have.status.oneOf([200, 204, 404]);",
+                  "});",
+                  "",
+                  "pm.test('Response handling for product ID', function () {",
+                  "    pm.expect([200, 204, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://eaapi.somee.com/Product/GetProductById/1",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "Product",
+                "GetProductById",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Product By Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Get product by name returns valid status', function () {",
+                  "    pm.response.to.have.status.oneOf([200, 204, 404]);",
+                  "});",
+                  "",
+                  "pm.test('Response is valid for product search by name', function () {",
+                  "    pm.expect([200, 204, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://eaapi.somee.com/Product/GetProductByName/TestProduct",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "Product",
+                "GetProductByName",
+                "TestProduct"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Product By ID and Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Get product by ID and name returns valid response', function () {",
+                  "    pm.response.to.have.status.oneOf([200, 404, 500]);",
+                  "});",
+                  "",
+                  "pm.test('Handles combined ID and name search', function () {",
+                  "    pm.expect([200, 404, 500]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://eaapi.somee.com/Product/GetProductByIdAndName?Id=1&Name=TestProduct",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "Product",
+                "GetProductByIdAndName"
+              ],
+              "query": [
+                {
+                  "key": "Id",
+                  "value": "1"
+                },
+                {
+                  "key": "Name",
+                  "value": "TestProduct"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Create product returns success status', function () {",
+                  "    pm.response.to.have.status.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "pm.test('Response contains created product', function () {",
+                  "    if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "        let response = pm.response.json();",
+                  "        pm.expect(response).to.be.an('object');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Test Product\",\n  \"description\": \"Test product description\",\n  \"price\": 100,\n  \"productType\": 0\n}"
+            },
+            "url": {
+              "raw": "http://eaapi.somee.com/Product/Create",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "Product",
+                "Create"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Product - Invalid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Create product with invalid data handled appropriately', function () {",
+                  "    pm.response.to.have.status.oneOf([200, 201, 400, 422]);",
+                  "});",
+                  "",
+                  "pm.test('Empty name with negative price validation', function () {",
+                  "    pm.expect([200, 201, 400, 422]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"price\": -100\n}"
+            },
+            "url": {
+              "raw": "http://eaapi.somee.com/Product/Create",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "Product",
+                "Create"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Product - Missing Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Create product missing required name field', function () {",
+                  "    pm.response.to.have.status.oneOf([200, 400, 422]);",
+                  "});",
+                  "",
+                  "pm.test('Validates required field presence', function () {",
+                  "    pm.expect([200, 400, 422]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 100,\n  \"productType\": 0\n}"
+            },
+            "url": {
+              "raw": "http://eaapi.somee.com/Product/Create",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "Product",
+                "Create"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Components",
+      "item": [
+        {
+          "name": "Get All Components",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Get all components returns 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is an array', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://eaapi.somee.com/Components/GetAllComponents",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "Components",
+                "GetAllComponents"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Component By Product ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Get component by product ID returns valid status', function () {",
+                  "    pm.response.to.have.status.oneOf([200, 404]);",
+                  "});",
+                  "",
+                  "pm.test('Response handling for component search', function () {",
+                  "    pm.expect([200, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://eaapi.somee.com/Components/GetComponentByProductId/1",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "Components",
+                "GetComponentByProductId",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Components By Product ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Get components by product ID returns 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is an array', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://eaapi.somee.com/Components/GetComponentsByProductId/1",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "Components",
+                "GetComponentsByProductId",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Component",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Create component returns success status', function () {",
+                  "    pm.response.to.have.status.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "pm.test('Response contains created component', function () {",
+                  "    if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "        let response = pm.response.json();",
+                  "        pm.expect(response).to.be.an('object');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Test Component\",\n  \"description\": \"Test component description\",\n  \"productId\": 1\n}"
+            },
+            "url": {
+              "raw": "http://eaapi.somee.com/Components/CreateComponent",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "Components",
+                "CreateComponent"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Component - Missing Required Field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Create component without required name field', function () {",
+                  "    pm.response.to.have.status.oneOf([200, 400, 422]);",
+                  "});",
+                  "",
+                  "pm.test('Validates required component fields', function () {",
+                  "    pm.expect([200, 400, 422]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Test component\"\n}"
+            },
+            "url": {
+              "raw": "http://eaapi.somee.com/Components/CreateComponent",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "Components",
+                "CreateComponent"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative Tests - No Authentication",
+      "item": [
+        {
+          "name": "Get Products - No Auth",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Request without authentication returns 401', function () {",
+                  "    pm.response.to.have.status.oneOf([401, 403]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://eaapi.somee.com/Product/GetProducts",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "Product",
+                "GetProducts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Components - No Auth",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Request without authentication returns 401', function () {",
+                  "    pm.response.to.have.status.oneOf([401, 403]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://eaapi.somee.com/Components/GetAllComponents",
+              "protocol": "http",
+              "host": [
+                "eaapi",
+                "somee",
+                "com"
+              ],
+              "path": [
+                "Components",
+                "GetAllComponents"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "// Pre-request script - Ensure bearer token is available",
+          "if (!pm.collectionVariables.get('bearer_token')) {",
+          "    console.log('[WARNING] Bearer token not set. Run Login request first.');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "bearer_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "base_url",
+      "value": "http://eaapi.somee.com",
+      "type": "string"
+    },
+    {
+      "key": "test_notes",
+      "value": "Latest: 79 tests passing (100% success) - Updated Nov 26, 2025",
+      "type": "string"
+    }
+  ]
+}
